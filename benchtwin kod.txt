@@ -1,0 +1,53 @@
+
+const int szondaTapPin = 22; // Kapcsolt 3.3V a grafitrudaknak 
+const int szenzorPin   = 26; // GP26  analóg bemenet
+const int motorPin     = 15; // GP15 tarzisztor kapcsolása 
+
+
+const int szarazsagKuszob = 350; 
+
+void setup() {
+  Serial.begin(115200);
+  
+  pinMode(szondaTapPin, OUTPUT);
+
+  pinMode(motorPin, OUTPUT);
+
+  pinMode(LED_BUILTIN, OUTPUT); 
+  
+  digitalWrite(szondaTapPin, LOW);
+  digitalWrite(motorPin, LOW);
+  digitalWrite(LED_BUILTIN, LOW);
+}
+
+void loop() {
+  //  Grafit rud szenzor mérés
+  digitalWrite(szondaTapPin, HIGH);
+  delay(10);
+  int nedvessegErtek = analogRead(szenzorPin);
+  digitalWrite(szondaTapPin, LOW);
+
+  Serial.print("Mert ertek: ");
+  Serial.println(nedvessegErtek);
+
+  // KEll-e öntözni
+  if (nedvessegErtek < szarazsagKuszob) { 
+    
+    Serial.println("Ontozes eliditsa");
+    
+    digitalWrite(LED_BUILTIN, HIGH); // LEd Világit
+    digitalWrite(motorPin, HIGH);    // motor idul
+    
+    delay(2000);                     // 2 másodpercig locsolás
+    
+    digitalWrite(motorPin, LOW);     // motor leállitása
+    digitalWrite(LED_BUILTIN, LOW);  // led kipacsol
+    
+    Serial.println("Ontozes kesz.");
+    delay(10000);                    // várakozás a viz fölbeszivargashoz
+  } 
+  else {
+    Serial.println("A fold vizes");
+    delay(5000);                     // várokozás 5 másodperc újra mérünk
+  }
+}

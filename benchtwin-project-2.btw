@@ -1,0 +1,86 @@
+%BTW 1
+;; BenchTwin project file. Open it in BenchTwin (benchtwin.com): Share / Import, or drag it onto the bench.
+;; Holds the circuit, the code and the 3D models. Units: millimetres and degrees.
+
+@PROJECT name="BenchTwin Project 2" app="3.81.06" saved="2026-12-16T01:27:08.736Z" bench="508x355.6" next=30
+@PART u14 bb-400-white x=-11 z=2 rot=0 label="BB1"
+  +set lift=0
+@PART u20 mc-rpi-pico x=2.97 z=-0.54 rot=0 label="Board 1"
+  +set lift=-3.5
+@PART u21 dc-130-6v x=-85 z=26 rot=0 label="Motor 1"
+@PART u22 q-bc337-16 x=-42.75 z=5.81 rot=0 label="Q1"
+  +set lift=-1.5
+@PART u23 d-1n4007 x=-41.48 z=13.43 rot=0 label="D1"
+@PART u25 res x=-31.27 z=15.97 rot=0 label="R1" sku="res-cf14-1k"
+  +set ohms=1000
+@PART u26 holder-aa-x4-pcb x=-59 z=-86 rot=0 label="BT1"
+@PART u28 res x=-41.53 z=-11.97 rot=0 label="R2" sku="res-cf14-10k"
+  +set ohms=10000
+@PART u30 s-ds18b20-probe x=67 z=-27 rot=0 label="S1"
+@WIRE from="u22|C" to="u21|−"
+@WIRE from="u21|+" to="u26|+"
+@WIRE from="u26|−" to="u20|GND"
+@WIRE from="u25|2" to="u20|GP15"
+@WIRE from="u22|E" to="u20|GND"
+@WIRE from="u22|B" to="u25|1"
+@WIRE from="u23|K" to="u21|+"
+@WIRE from="u23|A" to="u21|−"
+@WIRE from="u28|1" to="u20|GP26"
+@WIRE from="u28|2" to="u20|GND"
+@WIRE from="u20|VBUS" to="u30|VCC"
+@WIRE from="u20|GP26" to="u30|DQ"
+@WIRE from="u20|GND" to="u30|GND"
+@CODE lang=arduino lines=52
+| const int szondaTapPin = 22; // Kapcsolt 3.3V a grafitrudaknak 
+| const int szenzorPin   = 26; // GP26  analóg bemenet
+| const int motorPin     = 15; // GP15 tarzisztor kapcsolása 
+| 
+| 
+| const int szarazsagKuszob = 350; 
+| 
+| void setup() {
+|   Serial.begin(115200);
+|   
+|   pinMode(szondaTapPin, OUTPUT);
+| 
+|   pinMode(motorPin, OUTPUT);
+| 
+|   pinMode(LED_BUILTIN, OUTPUT); 
+|   
+|   digitalWrite(szondaTapPin, LOW);
+|   digitalWrite(motorPin, LOW);
+|   digitalWrite(LED_BUILTIN, LOW);
+| }
+| 
+| void loop() {
+|   //  Grafit rud szenzor mérés
+|   digitalWrite(szondaTapPin, HIGH);
+|   delay(10);
+|   int nedvessegErtek = analogRead(szenzorPin);
+|   digitalWrite(szondaTapPin, LOW);
+| 
+|   Serial.print("Mert ertek: ");
+|   Serial.println(nedvessegErtek);
+| 
+|   // KEll-e öntözni
+|   if (nedvessegErtek < szarazsagKuszob) { 
+|     
+|     Serial.println("Ontozes eliditsa");
+|     
+|     digitalWrite(LED_BUILTIN, HIGH); // LEd Világit
+|     digitalWrite(motorPin, HIGH);    // motor idul
+|     
+|     delay(2000);                     // 2 másodpercig locsolás
+|     
+|     digitalWrite(motorPin, LOW);     // motor leállitása
+|     digitalWrite(LED_BUILTIN, LOW);  // led kipacsol
+|     
+|     Serial.println("Ontozes kesz.");
+|     delay(10000);                    // várakozás a viz fölbeszivargashoz
+|   } 
+|   else {
+|     Serial.println("A fold vizes");
+|     delay(5000);                     // várokozás 5 másodperc újra mérünk
+|   }
+| }
+@END parts=9 wires=13 crc32=7CB7A3BF
